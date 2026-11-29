@@ -1135,6 +1135,21 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
  #inicio.hero {background-image:linear-gradient(90deg,rgba(24,18,17,.91) 0%,rgba(24,18,17,.52) 42%,rgba(24,18,17,.12) 100%),url("./imagenes/hero-movil.webp"),url("./imagenes/hamburguesa.webp"),url("./imagenes/respaldo.webp");background-size:cover,cover,cover,cover;background-position:center,center 48%,right center,center;min-height:0;height:auto;}
 }
 
+
+/* Redes glass bajo la portada y carta continua */
+.redes-portada{padding:22px 0;background:radial-gradient(ellipse at 50% 0%,#b86e6066,transparent 80%),linear-gradient(115deg,#35231f,#211916);color:#f5ead3}
+.redes-portada .redes-titulo{text-align:center;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:800;margin-bottom:12px}
+.redes-portada .redes-grid{display:flex;justify-content:center;gap:10px;margin:0;flex-wrap:wrap}
+.redes-portada .red-social{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;background:linear-gradient(140deg,#ffffff25,#ffffff0b);border:1px solid #ffffff50;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #ffffff25,0 5px 18px #0003;color:#fff;font-size:14px}
+.redes-portada .red-social:hover,.redes-portada .red-social:focus-visible{border-color:#e4ad9a;color:#e4ad9a}
+.red-social svg{width:19px;height:19px;flex:none}
+.lista-productos{background:none;border:0;padding:0;perspective:none}
+.grupo-menu{scroll-margin-top:12px;margin-bottom:26px;min-width:0}
+.grupo-menu:last-child{margin-bottom:0}
+.grupo-menu h3.titulo-categoria{font:900 clamp(25px,5vw,36px)/1.1 'Barlow Condensed',sans-serif;color:#793d35;margin:0 0 12px;padding:0 4px}
+.grupo-platos{background:#fff8e9;border:1px solid #d5c1aa;border-radius:22px;padding:13px;perspective:1100px}
+@media(max-width:420px){.redes-portada .redes-grid{gap:6px}.redes-portada .red-social{padding:10px 9px;font-size:12px;gap:5px}.red-social svg{width:16px;height:16px}.grupo-platos{padding:8px}}
+
 </style>
 </head>
 
@@ -1229,6 +1244,7 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
          BENEFICIOS
          ======================================== -->
 
+    <div class="redes-portada"><div class="contenedor"><p class="redes-titulo">Síguenos en redes</p><div class="redes-grid"><a class="red-social" href="https://www.instagram.com/reyzorroburger?avpt=MTMydXZqOThkN2FtaQ==" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>Instagram</a><a class="red-social" href="https://www.facebook.com/share/1CoPuRcDjP/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-8h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8"/></svg>Facebook</a><a class="red-social" href="https://www.tiktok.com/@reyzorroburger17?_r=1&amp;_t=ZS-9BnIZKI7gUW" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v12a5 5 0 1 1-5-5v3a2 2 0 1 0 2 2V3h3c.5 3 2 5 5 5v3c-2 0-4-1-5-2"/></svg>TikTok</a></div></div></div>
     <div class="beneficios">
 
       <div class="contenedor beneficios-grid">
@@ -1912,7 +1928,9 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
     const ICONOS = {"Entradas y combos":"🍟","Hamburguesas":"🍔","Menú especial":"🦊","Sanduches y perros":"🌭","Mazorcadas y salchipapas":"🌽","Bebidas":"🥤","Cervezas":"🍺"};
     const formato = valor => "$" + Number(valor).toLocaleString("es-CO");
     const carrito = new Map();
-    let categoriaActual = "Hamburguesas";
+    const categoriasOrden = [...new Set(PRODUCTOS.map(p=>p.categoria))];
+    let categoriaActual = categoriasOrden[0];
+    const idCategoria = cat => "categoria-" + categoriasOrden.indexOf(cat);
     let elegido = null;
 
     /* Carrito temporal: comienza vacío en cada carga de la página. */
@@ -1929,13 +1947,16 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
     buscador.addEventListener("keydown", evento => {
       if (evento.key === "Enter") document.getElementById("menu").scrollIntoView();
     });
-    [...new Set(PRODUCTOS.map(p=>p.categoria))].forEach(cat=>{
+    categoriasOrden.forEach(cat=>{
       const boton=document.createElement("button");
       boton.type="button";boton.className="pestana-menu";
       boton.textContent=`${ICONOS[cat]||"🍽️"}  ${cat}`;
       boton.dataset.categoria=cat;
       boton.addEventListener("click",()=>{
-        categoriaActual=cat;buscador.value="";elegido=null;renderizarMenu();
+        categoriaActual=cat;
+        if(buscador.value.trim()){buscador.value="";elegido=null;renderizarMenu();}
+        marcarCategoria();
+        document.getElementById(idCategoria(cat))?.scrollIntoView({block:"start",behavior:"smooth"});
       });
       contenedorPestanas.append(boton);
     });
@@ -1943,19 +1964,30 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
     /* ========================================================
        PLATOS 3D - CLIC LEVANTA TARJETA Y MUESTRA DESCRIPCIÓN
        ======================================================== */
-    function renderizarMenu() {
+    function marcarCategoria() {
       const consulta = normalizar(buscador.value.trim());
       contenedorPestanas.querySelectorAll("button").forEach(b=>{
         const activo=!consulta && b.dataset.categoria===categoriaActual;
         b.classList.toggle("activa",activo);
         b.setAttribute("aria-pressed",String(activo));
       });
+    }
+    function renderizarMenu() {
+      const consulta = normalizar(buscador.value.trim());
+      marcarCategoria();
       contenedorProductos.replaceChildren();
       const visibles = PRODUCTOS.filter(p => consulta
         ? normalizar(`${p.nombre} ${p.categoria} ${p.descripcion}`).includes(consulta)
-        : p.categoria === categoriaActual);
+        : true);
       if (!visibles.length) contenedorProductos.textContent = "No encontramos platos para esa búsqueda.";
-      visibles.forEach(p=>{
+      categoriasOrden.forEach(cat=>{
+        const platos = visibles.filter(p=>p.categoria===cat);
+        if(!platos.length)return;
+        const grupo=document.createElement("div");grupo.className="grupo-menu";grupo.id=idCategoria(cat);
+        const encabezado=document.createElement("h3");encabezado.className="titulo-categoria";encabezado.textContent=`${ICONOS[cat]||"🍽️"} ${cat}`;
+        const cuerpo=document.createElement("div");cuerpo.className="grupo-platos";
+        grupo.append(encabezado,cuerpo);contenedorProductos.append(grupo);
+        platos.forEach(p=>{
         const tarjeta=document.createElement("article");
         tarjeta.className="plato-item"+(elegido===p.id?" seleccionado":"");
         const fila=document.createElement("div");fila.className="plato-linea";
@@ -1986,7 +2018,8 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
           setTimeout(()=>{elegido=null;renderizarMenu();},450);
         });
         filaAcciones.append(indicacion,agregar);detalles.append(label,filaAcciones);tarjeta.append(detalles);
-        contenedorProductos.append(tarjeta);
+        cuerpo.append(tarjeta);
+        });
       });
     }
 
@@ -2102,6 +2135,21 @@ header .nav{min-height:76px;gap:10px} header .logo img,footer .logo img{width:58
     const enlaceContacto=document.querySelector(".whatsapp-flotante");
     if(enlaceContacto && WHATSAPP){enlaceContacto.hidden=false;enlaceContacto.href=`https://wa.me/${MESA_QR ? WHATSAPP_MESAS : WHATSAPP}`;const contacto = document.createElement("a"); contacto.href = enlaceContacto.href; contacto.textContent = "Escríbenos por WhatsApp"; document.getElementById("estadoContacto").append(document.createElement("br"),contacto);}
     renderizarMenu();actualizarCarrito();
+    let scrollPendiente=false;
+    window.addEventListener("scroll",()=>{
+      if(scrollPendiente)return;scrollPendiente=true;
+      requestAnimationFrame(()=>{
+        scrollPendiente=false;
+        if(buscador.value.trim())return;
+        const grupos=[...contenedorProductos.querySelectorAll(".grupo-menu")];
+        if(!grupos.length)return;
+        const limite=document.querySelector("header").getBoundingClientRect().bottom+35;
+        let actual=grupos[0];
+        for(const grupo of grupos){if(grupo.getBoundingClientRect().top<=limite)actual=grupo;else break;}
+        const cat=categoriasOrden[Number(actual.id.replace("categoria-",""))];
+        if(cat&&cat!==categoriaActual){categoriaActual=cat;marcarCategoria();}
+      });
+    },{passive:true});
     window.addEventListener("pageshow", e => {
       if (e.persisted) { carrito.clear(); elegido = null; cerrar(); renderizarMenu(); actualizarCarrito(); }
     });
